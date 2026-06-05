@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Learn Visually</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --success: #10b981;
+    --warning: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Screens ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── Home ── */
+  .home-header {
+    padding: 56px 24px 24px;
+    background: linear-gradient(180deg, #0d1526 0%, var(--bg) 100%);
+  }
+  .home-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .home-header h1 span { color: var(--accent2); }
+  .home-header p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+  .streak-bar {
+    margin: 0 24px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .streak-icon { font-size: 28px; }
+  .streak-text { flex: 1; }
+  .streak-text strong { font-size: 16px; }
+  .streak-text span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .streak-count { font-size: 28px; font-weight: 800; color: var(--warning); }
+
+  .section-label {
+    padding: 0 24px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 0 24px 32px;
+  }
+
+  .topic-card {
+    border-radius: 20px;
+    padding: 22px 18px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s, box-shadow 0.18s;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .topic-card:active { transform: scale(0.97); }
+  .topic-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+
+  .topic-card.finance   { background: linear-gradient(135deg, #1a3a6e 0%, #0f2044 100%); border: 1px solid #2a4a8e; }
+  .topic-card.psych     { background: linear-gradient(135deg, #3b1a6e 0%, #220f44 100%); border: 1px solid #5a2a9e; }
+  .topic-card.product   { background: linear-gradient(135deg, #1a5a3a 0%, #0f3322 100%); border: 1px solid #2a8a5a; }
+  .topic-card.stoicism  { background: linear-gradient(135deg, #5a3a1a 0%, #33220f 100%); border: 1px solid #8a5a2a; }
+  .topic-card.health    { background: linear-gradient(135deg, #5a1a2a 0%, #330f18 100%); border: 1px solid #9a2a4a; }
+  .topic-card.science   { background: linear-gradient(135deg, #1a4a5a 0%, #0f2a33 100%); border: 1px solid #2a6a8a; }
+
+  .topic-emoji { font-size: 36px; margin-bottom: 12px; }
+  .topic-name { font-size: 16px; font-weight: 700; }
+  .topic-count { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .topic-progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .topic-progress-fill {
+    height: 100%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .continue-section { padding: 0 24px 32px; }
+  .continue-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.18s;
+  }
+  .continue-card:hover { transform: translateY(-2px); }
+  .continue-thumb {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .continue-info { flex: 1; }
+  .continue-info strong { font-size: 15px; }
+  .continue-info span { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .continue-arrow { color: var(--muted); font-size: 20px; }
+
+  /* ── Topic Screen ── */
+  .topic-header {
+    padding: 56px 24px 24px;
+    position: relative;
+  }
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topic-header-info { display: flex; align-items: center; gap: 16px; }
+  .topic-header-emoji { font-size: 48px; }
+  .topic-header h2 { font-size: 24px; font-weight: 800; }
+  .topic-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  .lessons-list { padding: 0 24px 32px; display: flex; flex-direction: column; gap: 12px; }
+
+  .lesson-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .lesson-item:hover { transform: translateX(4px); border-color: var(--accent); }
+  .lesson-item.completed { border-color: var(--success); }
+  .lesson-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+  .lesson-item.completed .lesson-num {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+  .lesson-info { flex: 1; }
+  .lesson-info strong { font-size: 15px; }
+  .lesson-info span { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .lesson-duration { font-size: 12px; color: var(--muted); background: var(--surface2); padding: 4px 10px; border-radius: 20px; }
+
+  /* ── Lesson / Card Viewer ── */
+  #lesson-screen {
+    background: var(--bg);
+    position: relative;
+  }
+
+  .lesson-topbar {
+    padding: 52px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .close-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .lesson-progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .lesson-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .card-counter { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+  .card-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .learn-card {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 28px;
+    padding: 36px 30px;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: absolute;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+    cursor: grab;
+    user-select: none;
+  }
+  .learn-card:active { cursor: grabbing; }
+
+  .learn-card.type-intro    { background: linear-gradient(145deg, #1e3a6e, #0f1f44); border: 1px solid #2a4a8e; }
+  .learn-card.type-concept  { background: linear-gradient(145deg, #1a2a4a, #0d1830); border: 1px solid #2a3a6a; }
+  .learn-card.type-stat     { background: linear-gradient(145deg, #2a1a4a, #18102e); border: 1px solid #4a2a7a; }
+  .learn-card.type-tip      { background: linear-gradient(145deg, #1a3a2a, #0f2218); border: 1px solid #2a6a3a; }
+  .learn-card.type-quote    { background: linear-gradient(145deg, #3a2a1a, #22180f); border: 1px solid #6a4a2a; }
+  .learn-card.type-recap    { background: linear-gradient(145deg, #1a1a3a, #0f0f22); border: 1px solid #3a3a6a; }
+
+  .card-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 20px;
+  }
+  .card-visual { font-size: 72px; text-align: center; margin: 8px 0 24px; line-height: 1; }
+  .card-title { font-size: 22px; font-weight: 800; line-height: 1.3; margin-bottom: 16px; }
+  .card-body { font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.8); flex: 1; }
+  .card-highlight {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.08);
+    border-left: 3px solid rgba(255,255,255,0.3);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+  }
+  .card-stat-number {
+    font-size: 64px;
+    font-weight: 900;
+    text-align: center;
+    margin: 16px 0;
+    background: linear-gradient(135deg, #a78bfa, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .card-stat-label {
+    text-align: center;
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 16px;
+  }
+
+  .card-nav {
+    padding: 16px 20px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-btn {
+    border: none;
+    border-radius: 16px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .nav-btn:active { transform: scale(0.96); }
+  .nav-prev { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .nav-next { background: var(--accent); color: white; flex: 1; }
+  .nav-prev:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ── Complete Screen ── */
+  #complete-screen {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+  .complete-emoji { font-size: 80px; margin-bottom: 24px; }
+  .complete-title { font-size: 30px; font-weight: 800; margin-bottom: 12px; }
+  .complete-sub { font-size: 16px; color: var(--muted); margin-bottom: 40px; line-height: 1.6; }
+  .xp-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    padding: 20px 40px;
+    margin-bottom: 32px;
+    display: inline-block;
+  }
+  .xp-badge strong { font-size: 36px; font-weight: 900; display: block; }
+  .xp-badge span { font-size: 14px; opacity: 0.8; }
+  .complete-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 16px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    transition: transform 0.15s;
+  }
+  .complete-btn:hover { transform: translateY(-2px); }
+
+  /* ── Animations ── */
+  .slide-in-right { animation: slideInRight 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .slide-in-left  { animation: slideInLeft  0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .slide-out-left  { animation: slideOutLeft  0.3s ease forwards; }
+  .slide-out-right { animation: slideOutRight 0.3s ease forwards; }
+  .fade-in { animation: fadeIn 0.4s ease; }
+
+  @keyframes slideInRight  { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideInLeft   { from { transform: translateX(-80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOutLeft  { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-80px); opacity: 0; } }
+  @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(80px); opacity: 0; } }
+  @keyframes fadeIn        { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="home-screen" class="screen active">
+  <div class="home-header">
+    <h1>Good morning, <span id="greeting-name">Learner</span> 👋</h1>
+    <p>What will you master today?</p>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-icon">🔥</div>
+    <div class="streak-text">
+      <strong>Daily Streak</strong>
+      <span>Keep learning every day</span>
+    </div>
+    <div class="streak-count" id="streak-display">0</div>
+  </div>
+
+  <div id="continue-section" class="continue-section" style="display:none">
+    <div class="section-label">Continue Where You Left Off</div>
+    <div class="continue-card" id="continue-card" onclick="continueLesson()">
+      <div class="continue-thumb" id="continue-thumb"></div>
+      <div class="continue-info">
+        <strong id="continue-title"></strong>
+        <span id="continue-sub"></span>
+      </div>
+      <div class="continue-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="section-label">Topics</div>
+  <div class="topics-grid" id="topics-grid"></div>
+</div>
+
+<!-- TOPIC SCREEN -->
+<div id="topic-screen" class="screen">
+  <div class="topic-header">
+    <button class="back-btn" onclick="showHome()">← Back</button>
+    <div class="topic-header-info">
+      <div class="topic-header-emoji" id="topic-emoji"></div>
+      <div>
+        <h2 id="topic-name"></h2>
+        <p id="topic-desc"></p>
+      </div>
+    </div>
+  </div>
+  <div class="lessons-list" id="lessons-list"></div>
+</div>
+
+<!-- LESSON SCREEN -->
+<div id="lesson-screen" class="screen">
+  <div class="lesson-topbar">
+    <button class="close-btn" onclick="closelesson()">✕</button>
+    <div class="lesson-progress-track">
+      <div class="lesson-progress-fill" id="lesson-progress"></div>
+    </div>
+    <div class="card-counter" id="card-counter">1 / 1</div>
+  </div>
+  <div class="card-area" id="card-area"></div>
+  <div class="card-nav">
+    <button class="nav-btn nav-prev" id="prev-btn" onclick="prevCard()">←</button>
+    <button class="nav-btn nav-next" id="next-btn" onclick="nextCard()">Continue →</button>
+  </div>
+</div>
+
+<!-- COMPLETE SCREEN -->
+<div id="complete-screen" class="screen">
+  <div class="complete-emoji">🎉</div>
+  <div class="complete-title">Lesson Complete!</div>
+  <div class="complete-sub" id="complete-sub">You've mastered this lesson.<br>Keep the streak alive!</div>
+  <div class="xp-badge">
+    <strong id="xp-earned">+50 XP</strong>
+    <span>Experience Points</span>
+  </div>
+  <button class="complete-btn" onclick="backToTopic()">Back to Topic</button>
+</div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────
+const TOPICS = [
+  {
+    id: "finance",
+    name: "Personal Finance",
+    emoji: "💰",
+    color: "finance",
+    desc: "Build wealth, manage money, invest smart",
+    lessons: [
+      {
+        id: "finance-1",
+        title: "The 50/30/20 Rule",
+        subtitle: "Budget like a pro",
+        duration: "3 min",
+        xp: 50,
+        cards: [
+          { type:"intro", visual:"💰", title:"Master Your Money", body:"Most people never learned how to manage money — it wasn't taught in school. But one simple rule can change everything." },
+          { type:"concept", visual:"📊", title:"The 50/30/20 Rule", body:"Divide your after-tax income into three buckets:", highlight:"50% Needs · 30% Wants · 20% Savings" },
+          { type:"stat", stat:"50%", statLabel:"for Needs", title:"Needs First", body:"Rent, food, utilities, transport. These are non-negotiables. If needs exceed 50%, you may need to reduce fixed costs." },
+          { type:"stat", stat:"30%", statLabel:"for Wants", title:"Enjoy Life", body:"Dining out, Netflix, hobbies, travel. These are lifestyle expenses — guilt-free, as long as you stay within 30%." },
+          { type:"stat", stat:"20%", statLabel:"for Savings", title:"Pay Yourself First", body:"Emergency fund, investments, debt payoff. Automate this the day your salary hits — transfer before you can spend it." },
+          { type:"tip", visual:"🏦", title:"Automate It", body:"Set up an automatic transfer on payday to a separate savings account. What you don't see, you don't spend.", highlight:"Automation is the #1 wealth-building habit of millionaires." },
+          { type:"recap", visual:"🎯", title:"Your Action Step", body:"Open your last 3 bank statements. Categorise each expense. See which bucket is overflowing — that's where to start." }
+        ]
+      },
+      {
+        id: "finance-2",
+        title: "Compound Interest",
+        subtitle: "The 8th wonder of the world",
+        duration: "4 min",
+        xp: 60,
+        cards: [
+          { type:"intro", visual:"📈", title:"Einstein's Favourite Math", body:"Albert Einstein reportedly called compound interest the 8th wonder of the world. Here's why it's the most powerful force in wealth building." },
+          { type:"concept", visual:"🔄", title:"What is Compounding?", body:"Compounding means earning returns on your returns. Your money grows, then that growth grows, then that growth grows..." },
+          { type:"stat", stat:"₹10L", statLabel:"becomes ₹1.7 Cr", title:"The Power of Time", body:"₹10 lakhs invested at 12% annual return becomes ₹1.7 crore in 30 years — without adding a single rupee more.", highlight:"The secret ingredient is time, not the amount." },
+          { type:"tip", visual:"⏰", title:"Start Today, Not Tomorrow", body:"Starting at 25 vs 35 can mean 3× more wealth by retirement. Every year you delay costs you more than you think." },
+          { type:"concept", visual:"📉", title:"The Enemy: Inflation", body:"Money sitting in a savings account at 3.5% while inflation runs at 6% means you're actually losing purchasing power every year." },
+          { type:"tip", visual:"🚀", title:"Beat Inflation with Equity", body:"Index funds tracking Nifty 50 have delivered ~12% annual returns over the long term — well above inflation.", highlight:"Invest in equity for goals that are 5+ years away." },
+          { type:"recap", visual:"✅", title:"The Compound Formula", body:"Start early. Stay consistent. Reinvest returns. Avoid withdrawals. Time does the heavy lifting." }
+        ]
+      },
+      {
+        id: "finance-3",
+        title: "Emergency Fund",
+        subtitle: "Your financial safety net",
+        duration: "3 min",
+        xp: 50,
+        cards: [
+          { type:"intro", visual:"🛡️", title:"Before You Invest Anything...", body:"Before stocks, mutual funds, or crypto — there's one foundation every financial plan needs: an emergency fund." },
+          { type:"concept", visual:"🔒", title:"What It Is", body:"3–6 months of living expenses saved in a liquid account. Not invested. Not locked. Just there when life happens.", highlight:"Job loss · Medical emergency · Car breakdown · Unexpected bill" },
+          { type:"stat", stat:"78%", statLabel:"of people", title:"Most Are Unprepared", body:"78% of people live paycheck to paycheck and couldn't cover a ₹50,000 emergency without going into debt." },
+          { type:"tip", visual:"💡", title:"Where to Keep It", body:"High-yield savings account or liquid mutual fund. Not FD (penalty for early withdrawal). Not in your main account (too easy to spend)." },
+          { type:"concept", visual:"🏗️", title:"How to Build It", body:"Start with ₹5,000. Then ₹1 month of expenses. Then 3 months. Don't try to build it all at once — automate ₹5,000/month." },
+          { type:"recap", visual:"🎯", title:"Your Target", body:"Calculate: monthly expenses × 3 = your emergency fund target. Put it somewhere safe, boring, and accessible." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "psych",
+    name: "Psychology",
+    emoji: "🧠",
+    color: "psych",
+    desc: "Understand your mind and others",
+    lessons: [
+      {
+        id: "psych-1",
+        title: "Cognitive Biases",
+        subtitle: "Why your brain lies to you",
+        duration: "4 min",
+        xp: 60,
+        cards: [
+          { type:"intro", visual:"🧠", title:"Your Brain Has Bugs", body:"Your brain processes 11 million bits of information per second — but your conscious mind can only handle about 40. The rest? Shortcuts. Some of them are dangerously wrong." },
+          { type:"concept", visual:"🔍", title:"What is a Cognitive Bias?", body:"A cognitive bias is a systematic pattern of deviation from rational thinking. Your brain takes shortcuts that usually work — but sometimes spectacularly fail." },
+          { type:"stat", stat:"180+", statLabel:"known biases", title:"We're All Affected", body:"Researchers have catalogued over 180 cognitive biases. No one is immune — not scientists, not doctors, not you.", highlight:"Knowing about biases doesn't make you immune to them." },
+          { type:"concept", visual:"📰", title:"Confirmation Bias", body:"You notice information that confirms what you already believe and ignore what contradicts it. It's why two people can read the same news and reach opposite conclusions." },
+          { type:"concept", visual:"🪝", title:"Anchoring Bias", body:"The first number you hear becomes an anchor for all future judgement. Salespeople use this. Negotiators use this. Now you know to use it too.", highlight:"Always make the first offer in a negotiation." },
+          { type:"tip", visual:"🛑", title:"The Fix: Slow Down", body:"Most bias happens in fast, automatic thinking. When a decision matters — pause. Ask: 'What evidence would change my mind?' If nothing would, that's a red flag." },
+          { type:"recap", visual:"🔬", title:"Watch For These", body:"Confirmation bias · Anchoring · Sunk cost fallacy · Availability heuristic · Dunning-Kruger effect. Recognising them is the first step to beating them." }
+        ]
+      },
+      {
+        id: "psych-2",
+        title: "The Growth Mindset",
+        subtitle: "Carol Dweck's life-changing idea",
+        duration: "3 min",
+        xp: 50,
+        cards: [
+          { type:"intro", visual:"🌱", title:"Two Ways to See Yourself", body:"Stanford psychologist Carol Dweck discovered that people hold one of two fundamentally different beliefs about their abilities — and it shapes everything." },
+          { type:"concept", visual:"🔒", title:"Fixed Mindset", body:"Belief that intelligence and talent are fixed traits. You either have it or you don't. Challenges feel threatening. Failure feels permanent.", highlight:"'I'm just not a math person.'" },
+          { type:"concept", visual:"🚀", title:"Growth Mindset", body:"Belief that abilities can be developed through dedication and hard work. Challenges are opportunities. Failure is feedback.", highlight:"'I'm not good at math yet.'" },
+          { type:"stat", stat:"YET", statLabel:"the most powerful word", title:"The Power of Yet", body:"Adding 'yet' to the end of a limitation changes your entire relationship with learning. 'I can't do this' becomes 'I can't do this yet.'" },
+          { type:"tip", visual:"💪", title:"Praise Process, Not Talent", body:"Telling kids (and yourself) 'you're so smart' builds fixed mindset. Saying 'you worked really hard on that' builds growth mindset." },
+          { type:"recap", visual:"🎯", title:"This Week's Practice", body:"Catch yourself saying 'I can't' or 'I'm not good at' — and add the word 'yet'. Notice how the feeling shifts." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "productivity",
+    name: "Productivity",
+    emoji: "⚡",
+    color: "product",
+    desc: "Do more with less effort and stress",
+    lessons: [
+      {
+        id: "prod-1",
+        title: "Deep Work",
+        subtitle: "Cal Newport's productivity secret",
+        duration: "4 min",
+        xp: 60,
+        cards: [
+          { type:"intro", visual:"🎯", title:"The Skill That Pays All Bills", body:"Author Cal Newport argues that the ability to focus without distraction on cognitively demanding tasks is becoming increasingly rare — and increasingly valuable." },
+          { type:"concept", visual:"🏊", title:"What is Deep Work?", body:"Professional activities performed in a state of distraction-free concentration that push your cognitive capabilities to their limit.", highlight:"Shallow work = tasks that don't require focus. Deep work = tasks that create real value." },
+          { type:"stat", stat:"4hrs", statLabel:"maximum per day", title:"The Limit", body:"Research shows that even the most skilled knowledge workers max out at 4 hours of genuine deep work per day. The goal is quality, not quantity." },
+          { type:"concept", visual:"📵", title:"The Enemy: Constant Connectivity", body:"Every notification, every email check, every tab switch fragments your attention. Even brief interruptions can cost 20+ minutes of refocus time." },
+          { type:"tip", visual:"🗓️", title:"Schedule Deep Work Blocks", body:"Block 90-minute sessions in your calendar. Phone on airplane mode. One tab open. This is not optional time — treat it like a meeting with yourself.", highlight:"What gets scheduled gets done." },
+          { type:"tip", visual:"🌅", title:"Morning is Prime Time", body:"Your willpower and focus are highest in the first 2 hours after waking. Guard this time fiercely — do your most important cognitive work before checking messages." },
+          { type:"recap", visual:"✅", title:"This Week", body:"Identify your one most important task. Schedule one 90-minute deep work block tomorrow morning. Do nothing else during that window." }
+        ]
+      },
+      {
+        id: "prod-2",
+        title: "The 2-Minute Rule",
+        subtitle: "GTD's most powerful principle",
+        duration: "2 min",
+        xp: 40,
+        cards: [
+          { type:"intro", visual:"⏱️", title:"The Simplest Rule in Productivity", body:"From David Allen's Getting Things Done system — a single rule that eliminates the mental clutter of small tasks piling up." },
+          { type:"concept", visual:"✌️", title:"The Rule", body:"If a task takes less than 2 minutes to complete, do it now. Don't schedule it. Don't put it on a list. Just do it.", highlight:"Reply to that email. Put the dish away. Send the file. Now." },
+          { type:"stat", stat:"2 min", statLabel:"or less = do it now", title:"Why It Works", body:"The mental energy to remember, schedule, and come back to a tiny task is far greater than just doing it. Your brain is not a good to-do list." },
+          { type:"tip", visual:"🧹", title:"Applied to Habits", body:"Want to build a habit? Make the starting action 2 minutes or less. 'Exercise' becomes 'put on workout clothes'. Starting is always the hardest part." },
+          { type:"recap", visual:"🎯", title:"Right Now", body:"Look at your inbox or task list. Find three things that take under 2 minutes. Do them now before reading anything else." }
+        ]
+      },
+      {
+        id: "prod-3",
+        title: "Eat The Frog",
+        subtitle: "Tackle your biggest task first",
+        duration: "2 min",
+        xp: 40,
+        cards: [
+          { type:"intro", visual:"🐸", title:"Mark Twain's Morning Advice", body:"'If it's your job to eat a frog, it's best to do it first thing in the morning. And if it's your job to eat two frogs, eat the biggest one first.'" },
+          { type:"concept", visual:"🎯", title:"The Principle", body:"Your 'frog' is the most important, most challenging task of the day — the one you're most likely to procrastinate on. Do it first.", highlight:"Everything else in your day becomes easier after the hardest thing is done." },
+          { type:"tip", visual:"🌅", title:"Identify Tonight, Execute Tomorrow", body:"Before you sleep, write down your one frog for tomorrow. When you wake up, do only that before email, social media, or anything else." },
+          { type:"stat", stat:"1", statLabel:"frog per day", title:"Just One", body:"You only have one frog per day. Identify the single task that, if completed, would make today a success. That's your frog.", highlight:"Multitasking is a myth. Single most important task is not." },
+          { type:"recap", visual:"✅", title:"Tonight's Action", body:"Write down your frog for tomorrow morning. Put your phone across the room. Wake up and eat it before anything else." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "stoicism",
+    name: "Stoicism",
+    emoji: "🏛️",
+    color: "stoicism",
+    desc: "Ancient wisdom for modern life",
+    lessons: [
+      {
+        id: "stoic-1",
+        title: "The Dichotomy of Control",
+        subtitle: "The core of Stoic philosophy",
+        duration: "4 min",
+        xp: 60,
+        cards: [
+          { type:"intro", visual:"⚖️", title:"2,000 Years of Wisdom", body:"The Stoics — Epictetus, Marcus Aurelius, Seneca — built a philosophy of radical clarity about what we can and cannot control. It's more relevant now than ever." },
+          { type:"concept", visual:"🔑", title:"The Core Principle", body:"'Some things are in our control and others not.' — Epictetus", highlight:"In your control: thoughts, judgements, desires, actions. Not in your control: body, reputation, property, what others do." },
+          { type:"tip", visual:"🌊", title:"The Weather Test", body:"You can't control the weather. You can control whether you bring an umbrella. Apply this to everything: focus energy only on what you can actually influence." },
+          { type:"quote", visual:"📜", title:"Marcus Aurelius Wrote:", body:"'You have power over your mind, not outside events. Realise this, and you will find strength.'", highlight:"He was Emperor of Rome and wrote this to himself as a daily reminder." },
+          { type:"concept", visual:"😤", title:"The Anger Test", body:"Next time you feel angry or anxious, ask: 'Is this about something I control?' If no — release it. If yes — take action." },
+          { type:"recap", visual:"🎯", title:"Daily Practice", body:"Every morning, ask: 'What is in my control today?' Focus all energy there. Let everything else flow as it will." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "health",
+    name: "Health & Body",
+    emoji: "💪",
+    color: "health",
+    desc: "Science-backed ways to feel better",
+    lessons: [
+      {
+        id: "health-1",
+        title: "Sleep Science",
+        subtitle: "Why sleep is your superpower",
+        duration: "4 min",
+        xp: 60,
+        cards: [
+          { type:"intro", visual:"😴", title:"The Most Underrated Performance Drug", body:"Neuroscientist Matthew Walker calls sleep 'the single most effective thing we can do to reset our brain and body health each day.' And it's free." },
+          { type:"stat", stat:"7-9hrs", statLabel:"every adult needs", title:"The Non-Negotiable", body:"After 17 hours awake, your cognitive performance equals someone who is legally drunk. After 24 hours, it's equivalent to 0.1% BAC." },
+          { type:"concept", visual:"🌙", title:"What Happens When You Sleep", body:"Your brain replays and consolidates memories (learning). Your body repairs tissue. Toxic waste proteins are flushed from the brain — including those linked to Alzheimer's." },
+          { type:"tip", visual:"📵", title:"The Phone Rule", body:"Blue light from screens suppresses melatonin by 50% for up to 3 hours. No screens 60 minutes before bed — or use blue light blocking glasses.", highlight:"This single change improves sleep quality dramatically." },
+          { type:"tip", visual:"🌡️", title:"Temperature is Key", body:"Your body needs to drop 1-3°C to initiate sleep. Cool your room to 18-19°C (65-67°F). A warm bath 1-2 hours before bed also works by pulling heat to the surface." },
+          { type:"recap", visual:"✅", title:"Tonight's Sleep Upgrade", body:"Set a consistent wake time (never sleep in, even weekends). Stop screens 60 min before bed. Cool your room. These three alone will transform your sleep." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "science",
+    name: "Science",
+    emoji: "🔬",
+    color: "science",
+    desc: "How the universe actually works",
+    lessons: [
+      {
+        id: "sci-1",
+        title: "Neuroplasticity",
+        subtitle: "Your brain can rewire itself",
+        duration: "3 min",
+        xp: 50,
+        cards: [
+          { type:"intro", visual:"🧬", title:"Your Brain Is Not Fixed", body:"For most of history, scientists believed the adult brain was hardwired. In the 1960s, everything changed. Your brain can — and does — physically rewire itself." },
+          { type:"concept", visual:"🔌", title:"What is Neuroplasticity?", body:"The brain's ability to reorganise itself by forming new neural connections throughout life. Every new skill, habit, or thought pattern physically changes your brain structure." },
+          { type:"stat", stat:"86B", statLabel:"neurons in your brain", title:"The Network", body:"You have 86 billion neurons, each connected to thousands of others. When neurons fire together, they wire together — the physical basis of learning.", highlight:"'Neurons that fire together, wire together' — Hebb's Rule" },
+          { type:"tip", visual:"🎵", title:"Learning Instruments Changes Your Brain", body:"MRI scans show that musicians have measurably larger motor cortices. Professional taxi drivers in London have larger hippocampi (navigation areas). Use it or lose it." },
+          { type:"concept", visual:"💪", title:"Neuroplasticity in Practice", body:"Every time you resist a bad habit, you weaken that neural pathway. Every time you practise a new skill, you strengthen a new one. You are literally sculpting your brain." },
+          { type:"recap", visual:"🎯", title:"The Implication", body:"You are not stuck with the brain you have. Every new thing you learn, every habit you build, every skill you practise — it's all physically changing who you are." }
+        ]
+      }
+    ]
+  }
+];
+
+// ── State ─────────────────────────────────────────────────────────
+let state = {
+  streak: 0,
+  lastLearnDate: null,
+  completed: {},
+  lastLesson: null,
+};
+
+let currentTopic   = null;
+let currentLesson  = null;
+let currentCardIdx = 0;
+
+function loadState() {
+  const saved = localStorage.getItem("lumina_state");
+  if (saved) state = JSON.parse(saved);
+}
+
+function saveState() {
+  localStorage.setItem("lumina_state", JSON.stringify(state));
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastLearnDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = (state.lastLearnDate === yesterday) ? state.streak + 1 : 1;
+    state.lastLearnDate = today;
+    saveState();
+  }
+  document.getElementById("streak-display").textContent = state.streak;
+}
+
+// ── Home Screen ───────────────────────────────────────────────────
+function renderHome() {
+  const grid = document.getElementById("topics-grid");
+  grid.innerHTML = "";
+
+  TOPICS.forEach(topic => {
+    const totalLessons = topic.lessons.length;
+    const doneLessons  = topic.lessons.filter(l => state.completed[l.id]).length;
+    const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
+
+    const card = document.createElement("div");
+    card.className = `topic-card ${topic.color} fade-in`;
+    card.innerHTML = `
+      <div>
+        <div class="topic-emoji">${topic.emoji}</div>
+        <div class="topic-name">${topic.name}</div>
+        <div class="topic-count">${doneLessons}/${totalLessons} lessons</div>
+      </div>
+      <div class="topic-progress-bar">
+        <div class="topic-progress-fill" style="width:${pct}%"></div>
+      </div>`;
+    card.onclick = () => showTopic(topic.id);
+    grid.appendChild(card);
+  });
+
+  // Continue section
+  if (state.lastLesson) {
+    const [topicId, lessonId] = state.lastLesson;
+    const topic  = TOPICS.find(t => t.id === topicId);
+    const lesson = topic?.lessons.find(l => l.id === lessonId);
+    if (topic && lesson && !state.completed[lessonId]) {
+      document.getElementById("continue-section").style.display = "block";
+      document.getElementById("continue-thumb").textContent  = topic.emoji;
+      document.getElementById("continue-thumb").style.background = "var(--surface2)";
+      document.getElementById("continue-title").textContent = lesson.title;
+      document.getElementById("continue-sub").textContent   = `${topic.name} · ${lesson.duration}`;
+    }
+  }
+}
+
+function continueLesson() {
+  if (!state.lastLesson) return;
+  const [topicId, lessonId] = state.lastLesson;
+  const topic  = TOPICS.find(t => t.id === topicId);
+  const lesson = topic?.lessons.find(l => l.id === lessonId);
+  if (topic && lesson) startLesson(topic, lesson);
+}
+
+// ── Topic Screen ──────────────────────────────────────────────────
+function showTopic(topicId) {
+  currentTopic = TOPICS.find(t => t.id === topicId);
+  if (!currentTopic) return;
+
+  document.getElementById("topic-emoji").textContent = currentTopic.emoji;
+  document.getElementById("topic-name").textContent  = currentTopic.name;
+  document.getElementById("topic-desc").textContent  = currentTopic.desc;
+
+  const list = document.getElementById("lessons-list");
+  list.innerHTML = "";
+
+  currentTopic.lessons.forEach((lesson, idx) => {
+    const done = state.completed[lesson.id];
+    const item = document.createElement("div");
+    item.className = `lesson-item ${done ? "completed" : ""} fade-in`;
+    item.innerHTML = `
+      <div class="lesson-num">${done ? "✓" : idx + 1}</div>
+      <div class="lesson-info">
+        <strong>${lesson.title}</strong>
+        <span>${lesson.subtitle}</span>
+      </div>
+      <div class="lesson-duration">${lesson.duration}</div>`;
+    item.onclick = () => startLesson(currentTopic, lesson);
+    list.appendChild(item);
+  });
+
+  showScreen("topic-screen");
+}
+
+function showHome() {
+  renderHome();
+  showScreen("home-screen");
+}
+
+// ── Lesson / Card Viewer ──────────────────────────────────────────
+function startLesson(topic, lesson) {
+  currentLesson  = lesson;
+  currentCardIdx = 0;
+  state.lastLesson = [topic.id, lesson.id];
+  saveState();
+
+  showScreen("lesson-screen");
+  renderCard(0, "right");
+}
+
+function renderCard(idx, direction) {
+  const area   = document.getElementById("card-area");
+  const cards  = currentLesson.cards;
+  const card   = cards[idx];
+  const total  = cards.length;
+
+  document.getElementById("lesson-progress").style.width = `${((idx + 1) / total) * 100}%`;
+  document.getElementById("card-counter").textContent    = `${idx + 1} / ${total}`;
+  document.getElementById("prev-btn").disabled           = idx === 0;
+  document.getElementById("next-btn").textContent        = idx === total - 1 ? "Finish 🎉" : "Continue →";
+
+  const el = document.createElement("div");
+  el.className = `learn-card type-${card.type} ${direction === "right" ? "slide-in-right" : "slide-in-left"}`;
+
+  let inner = `<div class="card-tag">${card.type.toUpperCase()}</div>`;
+
+  if (card.type === "stat") {
+    inner += `
+      <div class="card-stat-number">${card.stat}</div>
+      <div class="card-stat-label">${card.statLabel}</div>
+      <div class="card-title">${card.title}</div>
+      <div class="card-body">${card.body}</div>`;
+  } else if (card.type === "quote") {
+    inner += `
+      <div class="card-visual">${card.visual}</div>
+      <div class="card-title">${card.title}</div>
+      <div class="card-body">${card.body}</div>`;
+  } else {
+    inner += `
+      <div class="card-visual">${card.visual}</div>
+      <div class="card-title">${card.title}</div>
+      <div class="card-body">${card.body}</div>`;
+  }
+
+  if (card.highlight) {
+    inner += `<div class="card-highlight">${card.highlight}</div>`;
+  }
+
+  el.innerHTML = inner;
+  area.innerHTML = "";
+  area.appendChild(el);
+}
+
+function nextCard() {
+  const total = currentLesson.cards.length;
+  if (currentCardIdx < total - 1) {
+    currentCardIdx++;
+    renderCard(currentCardIdx, "right");
+  } else {
+    finishLesson();
+  }
+}
+
+function prevCard() {
+  if (currentCardIdx > 0) {
+    currentCardIdx--;
+    renderCard(currentCardIdx, "left");
+  }
+}
+
+function finishLesson() {
+  state.completed[currentLesson.id] = true;
+  updateStreak();
+  saveState();
+
+  document.getElementById("xp-earned").textContent = `+${currentLesson.xp} XP`;
+  document.getElementById("complete-sub").textContent =
+    `You finished "${currentLesson.title}"\nKeep the streak alive!`;
+  showScreen("complete-screen");
+}
+
+function closelesson() {
+  if (currentTopic) showTopic(currentTopic.id);
+  else showHome();
+}
+
+function backToTopic() {
+  if (currentTopic) showTopic(currentTopic.id);
+  else showHome();
+}
+
+// ── Screen Manager ────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// ── Keyboard nav ─────────────────────────────────────────────────
+document.addEventListener("keydown", e => {
+  const ls = document.getElementById("lesson-screen");
+  if (!ls.classList.contains("active")) return;
+  if (e.key === "ArrowRight" || e.key === " ") nextCard();
+  if (e.key === "ArrowLeft")  prevCard();
+  if (e.key === "Escape") closelesson();
+});
+
+// ── Touch swipe ───────────────────────────────────────────────────
+let touchStartX = 0;
+document.getElementById("card-area").addEventListener("touchstart", e => {
+  touchStartX = e.touches[0].clientX;
+});
+document.getElementById("card-area").addEventListener("touchend", e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) {
+    if (diff > 0) nextCard();
+    else prevCard();
+  }
+});
+
+// ── Init ─────────────────────────────────────────────────────────
+loadState();
+document.getElementById("streak-display").textContent = state.streak;
+renderHome();
+</script>
+</body>
+</html>
